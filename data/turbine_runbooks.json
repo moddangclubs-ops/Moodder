@@ -1,0 +1,90 @@
+{
+  "catalog_version": "1.0.0",
+  "standard": "ASME PTC 6 & ISO 10816-3",
+  "baselines": {
+    "design_isentropic_efficiency_pct": 88.0,
+    "degraded_isentropic_efficiency_pct": 82.0,
+    "warning_isentropic_efficiency_pct": 76.0,
+    "critical_isentropic_efficiency_pct": 70.0,
+    "design_heat_rate_kj_kwh": 8500.0,
+    "warning_heat_rate_kj_kwh": 9500.0,
+    "critical_heat_rate_kj_kwh": 10500.0,
+    "design_condenser_pressure_kpa": 7.0,
+    "warning_condenser_delta_kpa": 3.0,
+    "critical_condenser_delta_kpa": 6.0,
+    "warning_bearing_vibration_mm_s": 4.5,
+    "critical_bearing_vibration_mm_s": 7.1,
+    "warning_bearing_temp_c": 95.0,
+    "critical_bearing_temp_c": 110.0
+  },
+  "runbooks": [
+    {
+      "runbook_id": "RB-ST-001",
+      "category": "BLADE_FOULING_SCALING",
+      "title": "Turbine Stage Blade Fouling / Silica & Copper Scaling",
+      "symptoms": [
+        "isentropic_efficiency_low",
+        "heat_rate_high"
+      ],
+      "recommended_actions": [
+        "Compare first-stage shell pressure vs. mass flow curve against clean OEM baseline.",
+        "Review boiler feedwater chemistry logs (silica, cation conductivity, dissolved oxygen) over the last 72 hours.",
+        "Schedule online water-wash or planned outage chemical/mechanical blade cleaning if isentropic efficiency remains below 82%."
+      ]
+    },
+    {
+      "runbook_id": "RB-ST-002",
+      "category": "CONDENSER_VACUUM_LOSS",
+      "title": "Condenser Backpressure Elevation / Vacuum Degradation",
+      "symptoms": [
+        "condenser_backpressure_high",
+        "heat_rate_high"
+      ],
+      "recommended_actions": [
+        "Inspect condenser air removal system (SJAE / liquid-ring vacuum pumps) for air in-leakage.",
+        "Verify circulating water inlet temperature, pump flow rate, and condenser tube cleanliness factor (TTD check).",
+        "Perform helium leak test on LP turbine exhaust hood expansion joints and vacuum breakers."
+      ]
+    },
+    {
+      "runbook_id": "RB-ST-003",
+      "category": "GLAND_SEAL_LEAKAGE",
+      "title": "Shaft Gland Seal Steam Pressure Imbalance or Leakage",
+      "symptoms": [
+        "condenser_backpressure_high",
+        "isentropic_efficiency_low"
+      ],
+      "recommended_actions": [
+        "Verify gland steam condenser vacuum and header pressure setpoint (typically 15-25 kPa gauge).",
+        "Inspect HP/IP/LP labyrinth packing strips during next turning-gear window for excessive radial clearance."
+      ]
+    },
+    {
+      "runbook_id": "RB-ST-004",
+      "category": "BEARING_VIBRATION_LUBRICATION",
+      "title": "Bearing Vibration / Metal Temperature Anomaly (ISO 10816-3)",
+      "symptoms": [
+        "bearing_vibration_high",
+        "bearing_temp_high"
+      ],
+      "recommended_actions": [
+        "Verify lube oil header pressure, cooler outlet temperature (40-45 C target), and duplex filter differential pressure.",
+        "Capture 1X/2X/sub-synchronous FFT vibration spectrum to differentiate rotor unbalance, misalignment, or oil whirl.",
+        "If vibration exceeds 7.1 mm/s RMS or bearing metal exceeds 110 C, prepare controlled load reduction per plant trip-protection SOP."
+      ]
+    },
+    {
+      "runbook_id": "RB-ST-005",
+      "category": "CONTROL_VALVE_THROTTLING",
+      "title": "Governor / Control Valve Throttling Loss or Partial-Arc Drift",
+      "symptoms": [
+        "heat_rate_high",
+        "isentropic_efficiency_low"
+      ],
+      "recommended_actions": [
+        "Check main steam throttle valve position vs. hydraulic actuator command for hysteresis or sticking.",
+        "Confirm sliding-pressure boiler mode is active at part-load operation to minimize throttling enthalpy drop."
+      ]
+    }
+  ]
+}
