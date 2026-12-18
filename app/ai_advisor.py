@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import json
 import os
-import random
+import secrets
 import time
 from datetime import datetime, timezone
 from typing import Any
@@ -217,7 +217,7 @@ def generate_diagnostic(
             last_error = exc
             _circuit_breaker.record_failure()
             if attempt < MAX_RETRIES:
-                backoff = (0.5 * (2**attempt)) + random.uniform(0.0, 0.2)
+                backoff = (0.5 * (2**attempt)) + (secrets.randbelow(200) / 1000.0)
                 time.sleep(backoff)
 
     _ = last_error
