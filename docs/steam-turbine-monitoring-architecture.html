@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>svc-s04-runbook-ai — Steam Turbine Performance Evaluation &amp; Monitoring Architecture</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background: #020617;
+      color: #e2e8f0;
+      font-family: 'JetBrains Mono', monospace;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 24px;
+    }
+    header {
+      width: 100%;
+      max-width: 1280px;
+      margin-bottom: 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      border-bottom: 1px solid #1e293b;
+      padding-bottom: 12px;
+    }
+    h1 { font-size: 16px; color: #f8fafc; font-weight: 700; }
+    .meta { font-size: 11px; color: #94a3b8; }
+    .canvas-wrap {
+      width: 100%;
+      max-width: 1280px;
+      border: 1px solid #1e293b;
+      border-radius: 10px;
+      overflow: hidden;
+      background: #020617;
+      box-shadow: 0 20px 50px rgba(0,0,0,0.6);
+    }
+    svg { width: 100%; height: auto; display: block; }
+    .legend {
+      width: 100%;
+      max-width: 1280px;
+      margin-top: 14px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 16px;
+      font-size: 10px;
+      color: #cbd5e1;
+    }
+    .legend-item { display: flex; align-items: center; gap: 6px; }
+    .swatch { width: 12px; height: 12px; border-radius: 3px; border: 1.5px solid; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Steam Turbine Performance Evaluation &amp; Monitoring (svc-s04-runbook-ai)</h1>
+    <div class="meta">GCP: ai-sdlc-demo-517710 | Region: asia-southeast1 | Profile: nonprod/standard | WAF + SAIF 2.0</div>
+  </header>
+
+  <div class="canvas-wrap">
+    <svg viewBox="0 0 1240 680" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse">
+          <path d="M 40 0 L 0 0 0 40" fill="none" stroke="#1e293b" stroke-width="0.5" />
+        </pattern>
+        <marker id="arrow-cyan" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+          <path d="M 0 0 L 10 5 L 0 10 z" fill="#22d3ee" />
+        </marker>
+        <marker id="arrow-emerald" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+          <path d="M 0 0 L 10 5 L 0 10 z" fill="#34d399" />
+        </marker>
+        <marker id="arrow-rose" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+          <path d="M 0 0 L 10 5 L 0 10 z" fill="#fb7185" />
+        </marker>
+        <marker id="arrow-amber" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+          <path d="M 0 0 L 10 5 L 0 10 z" fill="#fbbf24" />
+        </marker>
+        <marker id="arrow-orange" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+          <path d="M 0 0 L 10 5 L 0 10 z" fill="#fb923c" />
+        </marker>
+      </defs>
+
+      <!-- Grid Background -->
+      <rect width="1240" height="680" fill="#020617" />
+      <rect width="1240" height="680" fill="url(#grid)" />
+
+      <!-- Outer Security Perimeter (GCP asia-southeast1) -->
+      <rect x="230" y="30" width="980" height="445" rx="10" fill="none" stroke="#fb7185" stroke-width="1.2" stroke-dasharray="10,5" opacity="0.6" />
+      <text x="245" y="50" fill="#fb7185" font-size="10" font-weight="600">GCP PROJECT: ai-sdlc-demo-517710 | REGION: asia-southeast1 (SINGLE-REGION CO-LOCATION — WAF-05)</text>
+
+      <!-- Cloud Run Boundary -->
+      <rect x="440" y="70" width="510" height="385" rx="8" fill="none" stroke="#34d399" stroke-width="1.2" stroke-dasharray="6,4" opacity="0.8" />
+      <text x="454" y="88" fill="#34d399" font-size="9" font-weight="600">CLOUD RUN BOUNDARY: svc-s04-runbook-ai (min-instances=0 nonprod | Startup CPU Boost | --no-allow-unauthenticated)</text>
+
+      <!-- CI/CD Governance Boundary -->
+      <rect x="30" y="500" width="1180" height="150" rx="8" fill="none" stroke="#fb923c" stroke-width="1.2" stroke-dasharray="6,4" opacity="0.7" />
+      <text x="46" y="520" fill="#fb923c" font-size="10" font-weight="600">GOVERNED AI-SDLC CI/CD &amp; POLICY PLANE (SLSA L3 + HITL CRYPTOGRAPHIC GATE + SPANNER SdlcGraph)</text>
+
+      <!-- Arrows (Drawn early for clean Z-order) -->
+      <line x1="190" y1="215" x2="258" y2="215" stroke="#22d3ee" stroke-width="1.6" marker-end="url(#arrow-cyan)" />
+      <line x1="410" y1="215" x2="462" y2="215" stroke="#fb7185" stroke-width="1.6" stroke-dasharray="5,3" marker-end="url(#arrow-rose)" />
+      <line x1="560" y1="255" x2="560" y2="318" stroke="#34d399" stroke-width="1.5" marker-end="url(#arrow-emerald)" />
+      <line x1="655" y1="215" x2="718" y2="215" stroke="#fb7185" stroke-width="1.5" stroke-dasharray="5,3" marker-end="url(#arrow-rose)" />
+      <line x1="655" y1="358" x2="718" y2="358" stroke="#34d399" stroke-width="1.5" marker-end="url(#arrow-emerald)" />
+      <line x1="825" y1="255" x2="825" y2="318" stroke="#fb7185" stroke-width="1.5" stroke-dasharray="5,3" marker-end="url(#arrow-rose)" />
+      <line x1="930" y1="358" x2="988" y2="358" stroke="#fbbf24" stroke-width="1.6" marker-end="url(#arrow-amber)" />
+      <line x1="825" y1="158" x2="825" y2="173" stroke="#fb7185" stroke-width="1.4" stroke-dasharray="4,3" marker-end="url(#arrow-rose)" />
+      <line x1="930" y1="132" x2="988" y2="132" stroke="#34d399" stroke-width="1.4" marker-end="url(#arrow-emerald)" />
+      <line x1="290" y1="585" x2="358" y2="585" stroke="#fb923c" stroke-width="1.5" marker-end="url(#arrow-orange)" />
+      <line x1="590" y1="585" x2="658" y2="585" stroke="#fb7185" stroke-width="1.5" stroke-dasharray="5,3" marker-end="url(#arrow-rose)" />
+      <line x1="890" y1="585" x2="958" y2="585" stroke="#fb923c" stroke-width="1.5" marker-end="url(#arrow-orange)" />
+
+      <!-- NODE 1: Plant Engineer -->
+      <rect x="30" y="175" width="160" height="80" rx="6" fill="#0f172a" />
+      <rect x="30" y="175" width="160" height="80" rx="6" fill="rgba(8, 51, 68, 0.4)" stroke="#22d3ee" stroke-width="1.5" />
+      <text x="110" y="203" text-anchor="middle" fill="#f8fafc" font-size="12" font-weight="700">Plant Engineer</text>
+      <text x="110" y="220" text-anchor="middle" fill="#22d3ee" font-size="9">Web UI / Telemetry API</text>
+      <text x="110" y="236" text-anchor="middle" fill="#94a3b8" font-size="8">Google Workspace SSO</text>
+
+      <!-- NODE 2: Pattern 1B Direct IAP -->
+      <rect x="260" y="175" width="150" height="80" rx="6" fill="#0f172a" />
+      <rect x="260" y="175" width="150" height="80" rx="6" fill="rgba(136, 19, 55, 0.4)" stroke="#fb7185" stroke-width="1.5" />
+      <text x="335" y="203" text-anchor="middle" fill="#f8fafc" font-size="12" font-weight="700">Direct IAP Edge</text>
+      <text x="335" y="220" text-anchor="middle" fill="#fb7185" font-size="9">Pattern 1B (--iap)</text>
+      <text x="335" y="236" text-anchor="middle" fill="#94a3b8" font-size="8">Zero Public IAM | WAF-02</text>
+
+      <!-- NODE 3: FastAPI Gateway & UI -->
+      <rect x="465" y="175" width="190" height="80" rx="6" fill="#0f172a" />
+      <rect x="465" y="175" width="190" height="80" rx="6" fill="rgba(6, 78, 59, 0.4)" stroke="#34d399" stroke-width="1.5" />
+      <text x="560" y="200" text-anchor="middle" fill="#f8fafc" font-size="12" font-weight="700">FastAPI API &amp; UI</text>
+      <text x="560" y="217" text-anchor="middle" fill="#34d399" font-size="9">/api/v1/turbine/evaluate</text>
+      <text x="560" y="232" text-anchor="middle" fill="#94a3b8" font-size="8">IAP JWT Verify | /health /healthz</text>
+      <text x="560" y="245" text-anchor="middle" fill="#94a3b8" font-size="7">Circuit Breaker &amp; Rate Cap</text>
+
+      <!-- NODE 4: Deterministic Thermodynamic Engine -->
+      <rect x="465" y="320" width="190" height="85" rx="6" fill="#0f172a" />
+      <rect x="465" y="320" width="190" height="85" rx="6" fill="rgba(6, 78, 59, 0.4)" stroke="#34d399" stroke-width="1.5" />
+      <text x="560" y="344" text-anchor="middle" fill="#f8fafc" font-size="11" font-weight="700">Thermodynamic Engine</text>
+      <text x="560" y="361" text-anchor="middle" fill="#34d399" font-size="9">ASME PTC 6 Deterministic KPIs</text>
+      <text x="560" y="376" text-anchor="middle" fill="#94a3b8" font-size="8">Isentropic Eff | Heat Rate | Vacuum</text>
+      <text x="560" y="391" text-anchor="middle" fill="#94a3b8" font-size="7">Zero LLM Math Hallucination (GOV-R13)</text>
+
+      <!-- NODE 5: Versioned Runbook Catalog -->
+      <rect x="720" y="102" width="210" height="56" rx="6" fill="#0f172a" />
+      <rect x="720" y="102" width="210" height="56" rx="6" fill="rgba(76, 29, 149, 0.4)" stroke="#a78bfa" stroke-width="1.5" />
+      <text x="825" y="124" text-anchor="middle" fill="#f8fafc" font-size="11" font-weight="700">Runbook &amp; OEM Catalog</text>
+      <text x="825" y="141" text-anchor="middle" fill="#a78bfa" font-size="8">Read-Only Versioned JSON/YAML (v1)</text>
+
+      <!-- NODE 6: 4-Point SAIF 2.0 Guardrails -->
+      <rect x="720" y="175" width="210" height="80" rx="6" fill="#0f172a" />
+      <rect x="720" y="175" width="210" height="80" rx="6" fill="rgba(136, 19, 55, 0.4)" stroke="#fb7185" stroke-width="1.5" />
+      <text x="825" y="200" text-anchor="middle" fill="#f8fafc" font-size="11" font-weight="700">SAIF 2.0 4-Point Guard</text>
+      <text x="825" y="216" text-anchor="middle" fill="#fb7185" font-size="9">Model Armor + Cloud DLP</text>
+      <text x="825" y="231" text-anchor="middle" fill="#94a3b8" font-size="8">before_model | after_tool (PIJ)</text>
+      <text x="825" y="244" text-anchor="middle" fill="#94a3b8" font-size="7">after_model Scrub &amp; URL Allowlist</text>
+
+      <!-- NODE 7: AI Diagnostic Orchestrator -->
+      <rect x="720" y="320" width="210" height="85" rx="6" fill="#0f172a" />
+      <rect x="720" y="320" width="210" height="85" rx="6" fill="rgba(120, 53, 15, 0.35)" stroke="#fbbf24" stroke-width="1.5" />
+      <text x="825" y="344" text-anchor="middle" fill="#f8fafc" font-size="11" font-weight="700">AI Diagnostic Engine</text>
+      <text x="825" y="361" text-anchor="middle" fill="#fbbf24" font-size="9">Grounded Root-Cause &amp; Runbooks</text>
+      <text x="825" y="376" text-anchor="middle" fill="#94a3b8" font-size="8">Hard Token/Step Budgets (SAIF-DMS)</text>
+      <text x="825" y="391" text-anchor="middle" fill="#94a3b8" font-size="7">Graceful 503 Degraded Mode (WAF-03)</text>
+
+      <!-- NODE 8: Cloud Logging & OTel -->
+      <rect x="990" y="95" width="195" height="75" rx="6" fill="#0f172a" />
+      <rect x="990" y="95" width="195" height="75" rx="6" fill="rgba(30, 41, 59, 0.5)" stroke="#94a3b8" stroke-width="1.5" />
+      <text x="1087" y="121" text-anchor="middle" fill="#f8fafc" font-size="11" font-weight="700">Cloud Ops &amp; OTel</text>
+      <text x="1087" y="138" text-anchor="middle" fill="#cbd5e1" font-size="9">Logging | Trace | SLO Alerts</text>
+      <text x="1087" y="154" text-anchor="middle" fill="#94a3b8" font-size="8">DLP-Safe Structured JSON (WAF-01)</text>
+
+      <!-- NODE 9: Vertex AI Gemini Flash -->
+      <rect x="990" y="315" width="195" height="95" rx="6" fill="#0f172a" />
+      <rect x="990" y="315" width="195" height="95" rx="6" fill="rgba(120, 53, 15, 0.35)" stroke="#fbbf24" stroke-width="1.5" />
+      <text x="1087" y="342" text-anchor="middle" fill="#f8fafc" font-size="11" font-weight="700">Vertex AI Gemini</text>
+      <text x="1087" y="359" text-anchor="middle" fill="#fbbf24" font-size="9">Pinned Flash Model (asia-se1)</text>
+      <text x="1087" y="375" text-anchor="middle" fill="#94a3b8" font-size="8">PayGo / Provisioned Spillover</text>
+      <text x="1087" y="391" text-anchor="middle" fill="#94a3b8" font-size="7">WAF-04/05/06 Model Routing</text>
+
+      <!-- CI/CD NODE 1: Cloud Build -->
+      <rect x="55" y="542" width="235" height="85" rx="6" fill="#0f172a" />
+      <rect x="55" y="542" width="235" height="85" rx="6" fill="rgba(251, 146, 60, 0.3)" stroke="#fb923c" stroke-width="1.5" />
+      <text x="172" y="566" text-anchor="middle" fill="#f8fafc" font-size="11" font-weight="700">Cloud Build (SLSA L3)</text>
+      <text x="172" y="583" text-anchor="middle" fill="#fb923c" font-size="9">ruff | pytest + Hypothesis PBT</text>
+      <text x="172" y="598" text-anchor="middle" fill="#94a3b8" font-size="8">AI Evals | CodeMender SAST | CVE</text>
+      <text x="172" y="613" text-anchor="middle" fill="#94a3b8" font-size="7">requestedVerifyOption: VERIFIED</text>
+
+      <!-- CI/CD NODE 2: Artifact Registry -->
+      <rect x="360" y="542" width="230" height="85" rx="6" fill="#0f172a" />
+      <rect x="360" y="542" width="230" height="85" rx="6" fill="rgba(251, 146, 60, 0.3)" stroke="#fb923c" stroke-width="1.5" />
+      <text x="475" y="568" text-anchor="middle" fill="#f8fafc" font-size="11" font-weight="700">Artifact Registry</text>
+      <text x="475" y="585" text-anchor="middle" fill="#fb923c" font-size="9">ai-sdlc-toolkit (asia-se1)</text>
+      <text x="475" y="601" text-anchor="middle" fill="#94a3b8" font-size="8">SHA-256 Digest Pinning (SAIF-MST)</text>
+
+      <!-- CI/CD NODE 3: HITL Policy Gate -->
+      <rect x="660" y="542" width="230" height="85" rx="6" fill="#0f172a" />
+      <rect x="660" y="542" width="230" height="85" rx="6" fill="rgba(136, 19, 55, 0.4)" stroke="#fb7185" stroke-width="1.5" />
+      <text x="775" y="568" text-anchor="middle" fill="#f8fafc" font-size="11" font-weight="700">HITL Policy Gate</text>
+      <text x="775" y="585" text-anchor="middle" fill="#fb7185" font-size="9">Gate 1 / 2A / 2 / 3 SHA-256</text>
+      <text x="775" y="601" text-anchor="middle" fill="#94a3b8" font-size="8">Externalized Human Sign-Off (SAIF-RAC)</text>
+
+      <!-- CI/CD NODE 4: Cloud Spanner SdlcGraph -->
+      <rect x="960" y="542" width="225" height="85" rx="6" fill="#0f172a" />
+      <rect x="960" y="542" width="225" height="85" rx="6" fill="rgba(76, 29, 149, 0.4)" stroke="#a78bfa" stroke-width="1.5" />
+      <text x="1072" y="568" text-anchor="middle" fill="#f8fafc" font-size="11" font-weight="700">Spanner SdlcGraph</text>
+      <text x="1072" y="585" text-anchor="middle" fill="#a78bfa" font-size="9">Speed-1 POST /v1/specs/sync</text>
+      <text x="1072" y="601" text-anchor="middle" fill="#94a3b8" font-size="8">Live Policies &amp; Blast Radius</text>
+    </svg>
+  </div>
+
+  <div class="legend">
+    <div class="legend-item"><span class="swatch" style="background:rgba(8,51,68,0.4);border-color:#22d3ee"></span>Client / UI</div>
+    <div class="legend-item"><span class="swatch" style="background:rgba(6,78,59,0.4);border-color:#34d399"></span>Cloud Run API &amp; Thermodynamic Engine</div>
+    <div class="legend-item"><span class="swatch" style="background:rgba(120,53,15,0.35);border-color:#fbbf24"></span>AI Diagnostic &amp; Vertex AI Gemini</div>
+    <div class="legend-item"><span class="swatch" style="background:rgba(76,29,149,0.4);border-color:#a78bfa"></span>Catalog &amp; Spanner SdlcGraph</div>
+    <div class="legend-item"><span class="swatch" style="background:rgba(136,19,55,0.4);border-color:#fb7185"></span>Zero-Trust &amp; SAIF 2.0 Guardrails</div>
+    <div class="legend-item"><span class="swatch" style="background:rgba(251,146,60,0.3);border-color:#fb923c"></span>SLSA L3 CI/CD Pipeline</div>
+  </div>
+</body>
+</html>

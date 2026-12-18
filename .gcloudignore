@@ -1,0 +1,17 @@
+# Keep specs/, docs/, and !.env.example OUT of .gcloudignore for Cloud Build
+# HITL SHA-256 verification and Speed-1 POST /v1/specs/sync.
+.git/
+.gitignore
+.venv/
+venv/
+node_modules/
+artifacts/
+.hypothesis/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+**/__pycache__/
+*.egg-info/
+.env
+.env.*
+!.env.example
